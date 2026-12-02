@@ -110,7 +110,9 @@ def collect_ecos():
     today = date.today()
     d0 = (today - timedelta(days=365 * (2 if C.ECOS_KEY == "sample" else 5))).strftime("%Y%m%d")
     rates = {k: ecos("817Y002", "D", d0, today.strftime("%Y%m%d"), v) for k, v in C.KTB.items()}
-    rates["한은 기준금리"] = ecos("722Y001", "M", "201501", today.strftime("%Y%m"), "0101000")
+    # 기준금리는 일별로 받아야 금통위 당일 변경이 바로 잡힌다 (sample 키는 느려서 월별)
+    rates["한은 기준금리"] = (ecos("722Y001", "D", "20150101", today.strftime("%Y%m%d"), "0101000")
+                          if C.ECOS_KEY != "sample" else ecos("722Y001", "M", "201501", today.strftime("%Y%m"), "0101000"))
     save(pd.DataFrame(rates).rename_axis("date"), "kr_rates")
 
     m0 = "201801"

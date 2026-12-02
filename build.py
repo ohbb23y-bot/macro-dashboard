@@ -217,7 +217,7 @@ def tab_rates(mkt, kr, pol, fred):
                                      hovertemplate="%{y:.2f}%"))
         fig.update_yaxes(ticksuffix="%")
         out.append(card("주요국 정책금리", div(style(fig, 380)),
-                        "BIS 집계. 미국은 목표범위 중간값, 중국은 1년 LPR."))
+                        "BIS 집계(몇 주 늦게 갱신). 한은은 ECOS 일별, 연준은 FRED 목표범위 중간값으로 최신화. 중국은 1년 LPR."))
     # 미국채
     ust = mkt[[c for c in C.UST if c in mkt]].copy()
     if fred is not None and "미 2년" in fred:
@@ -681,12 +681,34 @@ show(btns.some(b=>'#'+b.dataset.t===location.hash)?location.hash.slice(1):btns[0
 """
 
 
+def timely_policy(pol, kr, fred):
+    """BIS 정책금리는 몇 주 늦게 갱신된다. 한은은 ECOS 일별, 연준은 FRED 목표범위 중간값으로 덮어쓴다."""
+    if pol is None:
+        return pol
+    pol = pol.copy()
+    over = {}
+    if kr is not None and "한은 기준금리" in kr:
+        over["한국은행"] = kr["한은 기준금리"].dropna()
+    if fred is not None and {"연준 상단", "연준 하단"} <= set(fred.columns):
+        f = fred[["연준 상단", "연준 하단"]].dropna()
+        over["미국 연준"] = f.mean(axis=1)
+    for col, s in over.items():
+        if len(s):
+            idx = pol.index.union(s.index)
+            base = pol[col].reindex(idx).ffill() if col in pol else pd.Series(index=idx, dtype=float)
+            newer = s.reindex(idx).ffill()
+            pol = pol.reindex(idx)
+            pol[col] = newer.where(idx >= s.index.min(), base)   # 겹치는 구간부터는 더 빠른 출처를 쓴다
+    return pol
+
+
 def main():
     mkt = load("market")
     kr = load("kr_rates")
     pol = load("policy_rates")
     bls = load("us_bls")
     fred = load("us_fred")
+    pol = timely_policy(pol, kr, fred)
     st = json.loads((C.DATA / "status.json").read_text(encoding="utf-8")) if (C.DATA / "status.json").exists() else {}
     tabs = [("news", "뉴스", tab_news()), ("eq", "증시", tab_equity(mkt)), ("rates", "금리·점도표", tab_rates(mkt, kr, pol, fred)),
             ("fx", "환율·원자재", tab_fx(mkt)), ("exp", "한국 수출", tab_exports()), ("trade", "세계 무역", tab_trade()),
