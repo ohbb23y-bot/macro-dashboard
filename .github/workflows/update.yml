@@ -1,0 +1,67 @@
+name: 대시보드 갱신
+
+on:
+  schedule:
+    - cron: "30 22 * * 0-4"   # 평일 07:30 KST (= 전날 22:30 UTC, 일~목)
+    - cron: "30 9 * * 1-5"    # 평일 18:30 KST
+  workflow_dispatch:          # Actions 탭에서 'Run workflow' 로 바로 실행
+  push:
+    branches: [main]
+    paths: ["manual/**", "config.py", "build.py", "collect.py"]   # 수동 입력·설정을 고치면 바로 반영
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 데이터 수집 + 화면 생성
+        run: python update.py
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          TZ: Asia/Seoul
+
+      - name: 받은 데이터 저장 (다음 실행의 예비 자료)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "데이터 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git pull --rebase && git push
+
+      - name: 웹페이지 묶기
+        run: |
+          mkdir -p _site/assets
+          cp dashboard.html _site/index.html
+          cp assets/plotly.min.js _site/assets/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

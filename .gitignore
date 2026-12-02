@@ -1,0 +1,13 @@
+# 키는 절대 올리지 않는다 (Actions 에서는 저장소 Secrets 사용)
+.env
+*.env
+!.env.example
+
+# 매번 다시 만드는 결과물 (Pages 로 배포)
+dashboard.html
+assets/
+_site/
+update.log
+
+__pycache__/
+*.pyc
