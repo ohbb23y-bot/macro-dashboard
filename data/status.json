@@ -29,11 +29,11 @@
  },
  "FRED (PCE·미 2년)": {
   "ok": true,
-  "msg": "PCE, 근원 PCE, 미 2년"
+  "msg": "건너뜀 (FRED_API_KEY 없음)"
  },
  "UN Comtrade (국가 간 수출)": {
   "ok": true,
   "msg": "최근 30일 내 받은 자료 사용"
  },
- "_updated": "2026-12-02 09:16"
+ "_updated": "2026-12-02 10:11"
 }
