@@ -7,7 +7,7 @@ on:
   workflow_dispatch:          # Actions 탭에서 'Run workflow' 로 바로 실행
   push:
     branches: [main]
-    paths: ["manual/**", "config.py", "build.py", "collect.py"]   # 수동 입력·설정을 고치면 바로 반영
+    paths: ["manual/**", "config.py", "build.py", "collect.py", ".github/workflows/**"]   # 수동 입력·설정을 고치면 바로 반영
 
 permissions:
   contents: write
