@@ -12,8 +12,8 @@
   "msg": "국고채·기준금리, 수출 15개 품목(최신 2026-11)"
  },
  "BIS (주요국 정책금리)": {
-  "ok": true,
-  "msg": "6개 중앙은행, 최신 2026-12-15"
+  "ok": false,
+  "msg": "HTTPError: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.US+KR+XM+JP+GB+CN?startPeriod=2015-01-01&format=csv"
  },
  "Fed SEP (점도표)": {
   "ok": true,
@@ -35,5 +35,5 @@
   "ok": true,
   "msg": "최근 30일 내 받은 자료 사용"
  },
- "_updated": "2026-12-23 11:48"
+ "_updated": "2026-12-24 01:48"
 }
